@@ -1,26 +1,54 @@
-import { request } from "./api";
+import type { SessionUser } from "../types";
+import { api, clearSession, getToken } from "./api";
 
-interface LoginResponse {
+const TOKEN_KEY = "acs_token";
+const SESSION_KEY = "acs_session";
+
+export interface LoginResult {
   token: string;
+  usuario: SessionUser;
+}
+
+interface AuthResponse {
+  token: string;
+  usuario: SessionUser;
+  tokenApp?: string | null;
 }
 
 export async function login(
-  email: string,
+  identifier: string,
   password: string
-): Promise<LoginResponse> {
-  const data = await request<LoginResponse>("/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
+): Promise<LoginResult> {
+  const data = await api.post<AuthResponse>("/auth/login", {
+    identifier,
+    senha: password,
   });
 
-  localStorage.setItem("token", data.token);
-  return data;
+  if (data.usuario.role !== "operador") {
+    clearSession();
+    throw new Error("Acesso restrito a administradores.");
+  }
+
+  localStorage.setItem(TOKEN_KEY, data.token);
+  localStorage.setItem(SESSION_KEY, JSON.stringify(data.usuario));
+
+  return { token: data.token, usuario: data.usuario };
 }
 
 export function logout(): void {
-  localStorage.removeItem("token");
+  clearSession();
 }
 
 export function isAuthenticated(): boolean {
-  return !!localStorage.getItem("token");
+  return !!getToken();
+}
+
+export function getCurrentUser(): SessionUser | null {
+  const raw = localStorage.getItem(SESSION_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as SessionUser;
+  } catch {
+    return null;
+  }
 }

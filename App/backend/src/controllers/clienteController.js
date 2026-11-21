@@ -1,75 +1,31 @@
+const asyncHandler = require("../utils/asyncHandler");
 const clienteService = require("../services/clienteService");
 
-const getAll = async (req, res) => {
-    try {
-        const clientes = await clienteService.getAll();
-        res.json(clientes);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
+const getAll = asyncHandler(async (req, res) => {
+  res.json(await clienteService.getAll());
+});
 
-const getId = async (req, res) => {
-    try {
-        const cliente = await clienteService.getId(req.params.id);
-        res.json(cliente);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
+const getById = asyncHandler(async (req, res) => {
+  res.json(await clienteService.getById(req.params.id));
+});
 
-const criar = async (req, res) => {
-    try {
-        const cliente = await clienteService.criar(req.body);
-        res.status(201).json(cliente);
-    } catch (error) {
-        res.status(400).json({ error: error.message });
-    }
-};
+const criar = asyncHandler(async (req, res) => {
+  res.status(201).json(await clienteService.criar(req.body));
+});
 
-const login = async (req, res) => {
-  try {
-    const { cpf, senha } = req.body; 
-    const resultado = await clienteService.login(cpf, senha);
-    return res.status(200).json(resultado);
-  } catch (error) {
-    return res.status(401).json({ erro: error.message });
-  }
-};
+const update = asyncHandler(async (req, res) => {
+  const requesterId = req.usuario?._id.toString();
+  res.json(await clienteService.update(req.params.id, req.body, requesterId));
+});
 
-const update = async (req, res) => {
-    try {
-        const cliente = await clienteService.update(req.params.id, req.body);
-        res.json(cliente);
-    } catch (error) {
-        res.status(400).json({ error: error.message });
-    }
-};
+const remover = asyncHandler(async (req, res) => {
+  const requesterId = req.usuario?._id.toString();
+  await clienteService.remover(req.params.id, requesterId);
+  res.status(204).send();
+});
 
-const deletarCliente = async (req, res) => {
-    try {
-        const cliente = await clienteService.deletarCliente(req.params.id);
-        res.json(cliente);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
+const testarConexao = asyncHandler(async (req, res) => {
+  res.status(200).json(await clienteService.testarConexao(req.params.id));
+});
 
-const testarConexao = async (req, res) => {
-    try {
-        const cliente = await clienteService.testarConexao(req.params.id);
-        res.status(200).json(cliente);
-    } catch (error) {
-        res.status(400).json({ error: error.message });
-    }
-};
-
-module.exports = {
-    getAll,
-    getId,
-    criar,
-    update,
-    deletarCliente,
-    testarConexao,
-    login
-};
+module.exports = { getAll, getById, criar, update, remover, testarConexao };

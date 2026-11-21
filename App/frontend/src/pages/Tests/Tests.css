@@ -1,0 +1,91 @@
+.tests {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tests-summary {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  padding: 15px 20px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.tests-summary > div:not(.tests-summary__hint) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tests-summary span {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.tests-summary strong {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tests-summary strong.is-mint {
+  color: var(--mint);
+}
+
+.tests-summary strong.is-danger {
+  color: #ff8093;
+}
+
+.tests-summary__hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tests-summary__hint svg {
+  color: var(--blue);
+}
+
+.tests-panel {
+  padding: 18px 18px 14px;
+}
+
+.tests-table {
+  min-width: 900px;
+}
+
+.tests-table th {
+  padding: 0 12px 10px;
+}
+
+.tests-table td {
+  padding: 11px 12px;
+}
+
+.speed--upload svg {
+  color: var(--mint);
+}
+
+@media (max-width: 700px) {
+  .tests-summary {
+    gap: 20px;
+  }
+
+  .tests-summary__hint {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .tests-panel {
+    padding: 14px 14px 12px;
+  }
+}
