@@ -1,36 +1,61 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const clienteSchema = new mongoose.Schema({
-    cpf: { 
-        type: String, 
-        required: true, 
-        unique: true 
+const clienteSchema = new mongoose.Schema(
+  {
+    cpf: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
     },
     nome: {
-        type: String,
-        required: true,
-        trim: true,
+      type: String,
+      required: true,
+      trim: true,
     },
     email: {
-        type: String,
-        required: true,
-        trim: true,
-        lowercase: true,
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
     },
-    senha: { 
-        type: String, 
-        required: false 
+    senha: {
+      type: String,
+      required: false,
+      select: true,
     },
     tokenApp: {
-        type: String,
-        unique: true,
-        trim: true,
+      type: String,
+      trim: true,
+      default: undefined,
     },
-    role: 
-    { 
-        type: String, 
-        enum: ['cliente', 'operador'], 
-        default: 'cliente' },
-});
+    role: {
+      type: String,
+      enum: ["cliente", "operador"],
+      default: "cliente",
+    },
+    status: {
+      type: String,
+      enum: ["ativo", "inativo"],
+      default: "ativo",
+      index: true,
+    },
+    ultimoAcesso: {
+      type: Date,
+      default: null,
+    },
+    criadoEm: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { timestamps: true }
+);
 
-module.exports = mongoose.model('Cliente', clienteSchema);
+clienteSchema.index(
+  { tokenApp: 1 },
+  { unique: true, partialFilterExpression: { tokenApp: { $type: "string" } } }
+);
+
+module.exports = mongoose.model("Cliente", clienteSchema);

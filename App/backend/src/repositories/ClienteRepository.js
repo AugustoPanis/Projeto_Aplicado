@@ -1,43 +1,49 @@
-const Cliente = require('../models/clienteModels');
-const crypto = require('crypto');
+const Cliente = require("../models/clienteModels");
 
 const create = async (data) => {
-    const cliente = new Cliente(data);
-    return await cliente.save();
+  const cliente = new Cliente(data);
+  return cliente.save();
 };
 
-const findByCpf = async (cpf) => {
-    return await Cliente.findOne({ cpf });   
-};
+const findByCpf = async (cpf) => Cliente.findOne({ cpf });
 
-const getAll = async () => {
-    return await Cliente.find();
-}
+const findByEmail = async (email) => Cliente.findOne({ email });
 
-const getId = async (id) => {
-    return await Cliente.findById(id);
-};
+const findByTokenApp = async (tokenApp) => Cliente.findOne({ tokenApp });
 
-const findByEmail = async (email) => {
-    return await Cliente.findOne({ email });
-};
+const getAll = async () => Cliente.find().sort({ nome: 1 });
+
+const getById = async (id) => Cliente.findById(id);
 
 const update = async (id, data) => {
-    const cliente = await Cliente.findById(id);
-    Object.assign(cliente, data);
-    return await cliente.save();
+  const cliente = await Cliente.findById(id);
+  if (!cliente) return null;
+
+  Object.assign(cliente, data);
+  return cliente.save();
 };
 
-const deleteCliente = async (id) => {
-    return await Cliente.findByIdAndDelete(id);
+const touchLastAccess = async (id) => {
+  return Cliente.findByIdAndUpdate(
+    id,
+    { ultimoAcesso: new Date() },
+    { returnDocument: "after" }
+  );
 };
+
+const deleteById = async (id) => Cliente.findByIdAndDelete(id);
+
+const count = async (filter = {}) => Cliente.countDocuments(filter);
 
 module.exports = {
-    create,
-    getAll,
-    getId,
-    findByEmail,
-    update,
-    deleteCliente,
-    findByCpf
+  create,
+  findByCpf,
+  findByEmail,
+  findByTokenApp,
+  getAll,
+  getById,
+  update,
+  touchLastAccess,
+  deleteById,
+  count,
 };
