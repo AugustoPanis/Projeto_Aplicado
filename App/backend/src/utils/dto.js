@@ -46,4 +46,19 @@ const testeToDTO = (teste) => {
   };
 };
 
-module.exports = { clienteToDTO, testeToDTO, toIsoString };
+const testeDetalhadoToDTO = (teste) => {
+  const dto = testeToDTO(teste);
+  if (!dto) return null;
+
+  return {
+    ...dto,
+    perdaPacotes: teste.perdaPacotes ?? null,
+    jitter: teste.jitter ?? null,
+    servidor: teste.servidor ?? null,
+    ipPublico: teste.ipPublico ?? null,
+    dispositivo: teste.dispositivo ?? null,
+    detalhes: teste.detalhes ?? null,
+  };
+};
+
+module.exports = { clienteToDTO, testeToDTO, testeDetalhadoToDTO, toIsoString };

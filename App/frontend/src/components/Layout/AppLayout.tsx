@@ -35,7 +35,10 @@ export default function AppLayout() {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const user = getCurrentUser();
 
-  const page = pageTitles[location.pathname] ?? pageTitles["/dashboard"];
+  const page =
+    location.pathname.startsWith("/testes/cliente/")
+      ? { title: "Perfil do cliente", subtitle: "Histórico de diagnósticos e desempenho" }
+      : pageTitles[location.pathname] ?? pageTitles["/dashboard"];
 
   useEffect(() => {
     function handleClick(event: MouseEvent) {

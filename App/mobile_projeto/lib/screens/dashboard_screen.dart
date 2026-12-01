@@ -5,6 +5,7 @@ import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import '../core/app_colors.dart';
 import '../controllers/network_test_controller.dart';
+import '../services/network_probe_service.dart';
 import 'history_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -16,69 +17,203 @@ class DashboardScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.cardBackground,
-        title: Text('Diagnóstico de Conexão', style: TextStyle(color: Colors.white)),
+        title: Text(
+          'Diagnóstico de Conexão',
+          style: TextStyle(color: Colors.white),
+        ),
         actions: [
           IconButton(
             icon: Icon(Icons.history, color: AppColors.primaryNeon),
             onPressed: () => Get.to(() => HistoryScreen()),
-          )
+          ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildInfoCard(context),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Obx(() => GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                children: [
-                  _buildMetricCard('Ping', controller.ping.value, Icons.speed),
-                  _buildMetricCard('Download', controller.download.value, Icons.download),
-                  _buildMetricCard('Upload', controller.upload.value, Icons.upload),
-                  _buildMetricCard('Latência', controller.latencia.value, Icons.network_check),
-                ],
-              )),
-            ),
-            Obx(() => Container(
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.primaryNeon.withOpacity(0.3)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Traceroute', style: TextStyle(color: AppColors.textSecondary)),
-                  SizedBox(height: 8),
-                  Text(controller.tracerouteStatus.value, style: TextStyle(color: Colors.white, fontSize: 16)),
-                ],
-              ),
-            )),
-            const SizedBox(height: 24),
-            Obx(() => ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryNeon,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildInfoCard(context),
+                      const SizedBox(height: 16),
+                      Obx(
+                        () => GridView.count(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            _buildMetricCard(
+                              'Ping',
+                              controller.ping.value,
+                              Icons.speed,
+                            ),
+                            _buildMetricCard(
+                              'Download',
+                              controller.download.value,
+                              Icons.download,
+                            ),
+                            _buildMetricCard(
+                              'Upload',
+                              controller.upload.value,
+                              Icons.upload,
+                            ),
+                            _buildMetricCard(
+                              'Latência',
+                              controller.latencia.value,
+                              Icons.network_check,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Obx(
+                        () => Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBackground,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppColors.primaryNeon.withOpacity(0.3),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Traceroute',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                controller.tracerouteStatus.value,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Obx(() {
+                        if (controller.serviceResults.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        return Column(
+                          children: controller.serviceResults
+                              .map(_buildServiceResultCard)
+                              .toList(),
+                        );
+                      }),
+                    ],
+                  ),
                 ),
               ),
-              onPressed: controller.isTesting.value ? null : () => controller.runTests(),
-              child: controller.isTesting.value
-                  ? CircularProgressIndicator(color: Colors.white)
-                  : Text('INICIAR BATERIA DE TESTES', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
-            )),
-          ],
+              const SizedBox(height: 12),
+              Obx(
+                () => ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryNeon,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: controller.isTesting.value
+                      ? null
+                      : () => controller.runTests(),
+                  child: controller.isTesting.value
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          'INICIAR BATERIA DE TESTES',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _buildServiceResultCard(ServiceProbeResult result) {
+    final pingValue = result.ping?.mediaMs;
+    final perda = result.ping?.perdaPercentual;
+    final metodo = result.ping?.metodo == 'tcp_connect_443'
+        ? 'TCP/443'
+        : 'ICMP';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.primaryNeon.withOpacity(0.18)),
+      ),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        title: Text(
+          result.target.label,
+          style: const TextStyle(color: Colors.white),
+        ),
+        subtitle: Text(
+          '${result.target.host} · Ping ${pingValue == null ? 'sem resposta' : '${pingValue.toStringAsFixed(0)} ms'}'
+          '${perda == null ? '' : ' · perda ${perda.toStringAsFixed(0)}%'} · $metodo',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        children: [
+          if (result.erroPing != null)
+            _buildProbeMessage('Ping: ${result.erroPing!}'),
+          if (result.erroTraceroute != null)
+            _buildProbeMessage('Traceroute: ${result.erroTraceroute!}'),
+          if (result.hops.isEmpty && result.erroTraceroute == null)
+            _buildProbeMessage('Nenhum salto retornado.'),
+          for (final hop in result.hops)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  hop.linha,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProbeMessage(String message) => Align(
+    alignment: Alignment.centerLeft,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        message,
+        style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
+      ),
+    ),
+  );
 
   Widget _buildInfoCard(BuildContext context) {
     return Container(
@@ -94,16 +229,25 @@ class DashboardScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Rede conectada', style: TextStyle(color: AppColors.textSecondary)),
-              Obx(() => SizedBox(
-                    width: MediaQuery.of(context).size.width - 140,
-                    child: Text(
-                      controller.redeLabel.value,
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              Text(
+                'Rede conectada',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              Obx(
+                () => SizedBox(
+                  width: MediaQuery.of(context).size.width - 140,
+                  child: Text(
+                    controller.redeLabel.value,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
                     ),
-                  )),
+                  ),
+                ),
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -123,7 +267,14 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Text(title, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 8),
-          Text(value, style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );

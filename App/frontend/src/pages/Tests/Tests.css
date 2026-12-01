@@ -71,6 +71,20 @@
   padding: 11px 12px;
 }
 
+.tests-row--clickable {
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.tests-row--clickable:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.tests-row--clickable:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
 .speed--upload svg {
   color: var(--mint);
 }

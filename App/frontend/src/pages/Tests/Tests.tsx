@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { DownloadIcon, SearchIcon, UploadIcon, WifiIcon } from "../../components/icons";
 import { listTests, testTypeLabels } from "../../services/dashboardService";
 import { formatDateTime, formatSpeed, initials } from "../../utils/format";
@@ -12,6 +13,7 @@ const statusLabels: Record<TestStatus, string> = {
 };
 
 export default function Tests() {
+  const navigate = useNavigate();
   const [tests, setTests] = useState<NetworkTest[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -140,8 +142,30 @@ export default function Tests() {
                       <td><span className="skeleton" style={{ display: "block", width: 110, height: 12 }} /></td>
                     </tr>
                   ))
-                : filtered.map((test) => (
-                    <tr key={test.id}>
+                : filtered.map((test) => {
+                    const canOpenProfile = Boolean(test.userId);
+                    const openProfile = () => {
+                      if (test.userId) navigate(`/testes/cliente/${test.userId}`);
+                    };
+                    return (
+                    <tr
+                      key={test.id}
+                      className={canOpenProfile ? "tests-row--clickable" : undefined}
+                      role={canOpenProfile ? "link" : undefined}
+                      tabIndex={canOpenProfile ? 0 : undefined}
+                      aria-label={canOpenProfile ? `Abrir perfil de ${test.userName}` : undefined}
+                      onClick={canOpenProfile ? openProfile : undefined}
+                      onKeyDown={
+                        canOpenProfile
+                          ? (event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openProfile();
+                              }
+                            }
+                          : undefined
+                      }
+                    >
                       <td>
                         <div className="cell-user">
                           <span className="cell-user__avatar">{initials(test.userName)}</span>
@@ -177,7 +201,8 @@ export default function Tests() {
                       <td><span className="cell-latency">{test.latencia ?? "—"} ms</span></td>
                       <td><span className="cell-muted">{formatDateTime(test.data)}</span></td>
                     </tr>
-                  ))}
+                    );
+                  })}
             </tbody>
           </table>
         </div>

@@ -1,5 +1,5 @@
 const HttpError = require("../utils/HttpError");
-const { testeToDTO } = require("../utils/dto");
+const { testeToDTO, testeDetalhadoToDTO } = require("../utils/dto");
 const TesteRepository = require("../repositories/TesteRepository");
 const ClienteRepository = require("../repositories/ClienteRepository");
 
@@ -98,7 +98,7 @@ async function buscarPorCliente(cpfOuId) {
   const cliente = await ClienteRepository.getById(cpfOuId);
   if (!cliente) throw new HttpError(404, "Usuário não encontrado.");
   const testes = await TesteRepository.findAll({ cliente: cliente._id });
-  return testes.map(testeToDTO);
+  return testes.map(testeDetalhadoToDTO);
 }
 
 module.exports = {

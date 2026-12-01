@@ -158,6 +158,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_netdiag_plus:
+    dependency: "direct main"
+    description:
+      name: flutter_netdiag_plus
+      sha256: d85a73e6e44cf36473d88eaa30ce1431e47e75bc737aa011f18581c499fdff2c
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -726,5 +734,5 @@ packages:
     source: hosted
     version: "3.1.4"
 sdks:
-  dart: ">=3.13.0 <4.0.0"
+  dart: ">=3.13.1 <4.0.0"
   flutter: ">=3.47.0"

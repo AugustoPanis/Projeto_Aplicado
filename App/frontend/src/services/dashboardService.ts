@@ -1,4 +1,4 @@
-import type { DashboardStats, NetworkTest, TestType } from "../types";
+import type { DashboardStats, DetailedNetworkTest, NetworkTest, TestType } from "../types";
 import { api } from "./api";
 
 export const testTypeLabels: Record<TestType, string> = {
@@ -21,4 +21,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
 export async function listTests(): Promise<NetworkTest[]> {
   return api.get<NetworkTest[]>("/testes");
+}
+
+export async function listTestsByClient(clientId: string): Promise<DetailedNetworkTest[]> {
+  return api.get<DetailedNetworkTest[]>(`/testes/cliente/${encodeURIComponent(clientId)}`);
 }
