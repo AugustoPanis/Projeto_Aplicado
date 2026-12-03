@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../services/device_context_service.dart';
 import '../services/network_probe_service.dart';
+import '../services/test_notification_service.dart';
 import 'auth_controller.dart';
 
 class NetworkTestController extends GetxController {
@@ -167,6 +168,7 @@ class NetworkTestController extends GetxController {
     } finally {
       etapa.value = '';
       isTesting.value = false;
+      await TestNotificationService.bateriaFinalizada(sucesso: status == 'concluido');
     }
   }
 }

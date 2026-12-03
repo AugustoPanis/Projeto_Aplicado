@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronLeftIcon } from "../../components/icons";
 import { useToast } from "../../components/Toast/ToastProvider";
@@ -190,13 +191,9 @@ export default function ClientTestProfile() {
                     <Metric label="Dispositivo" value={test.dispositivo ?? "—"} />
                     <Metric label="Rede" value={test.detalhes?.rede ?? "—"} />
                     <Metric label="IP local" value={test.detalhes?.ipLocal ?? "—"} />
-                    <Metric
-                      label="Localização"
-                      value={
-                        test.detalhes?.latitude == null || test.detalhes.longitude == null
-                          ? "—"
-                          : `${test.detalhes.latitude}, ${test.detalhes.longitude}`
-                      }
+                    <LocationMetric
+                      latitude={test.detalhes?.latitude}
+                      longitude={test.detalhes?.longitude}
                     />
                     <Metric
                       label="Bytes transferidos"
@@ -277,13 +274,37 @@ function SummaryCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="profile-metric">
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
   );
+}
+
+function LocationMetric({
+  latitude,
+  longitude,
+}: {
+  latitude: number | null | undefined;
+  longitude: number | null | undefined;
+}) {
+  const value =
+    latitude == null || longitude == null ? (
+      "—"
+    ) : (
+      <a
+        className="profile-metric__link"
+        href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {latitude}, {longitude}
+      </a>
+    );
+
+  return <Metric label="Localização" value={value} />;
 }
 
 function MetricChart({
